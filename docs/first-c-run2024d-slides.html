@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>First C(Δ2D) — Run2024D displaced-track efficiency SF</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --slide: #ffffff;
+    --ink: #1a2332;
+    --muted: #4a5568;
+    --line: #d0d7e2;
+    --accent: #0b3d5c;
+    --accent2: #1f6f8b;
+    --soft: #e8eef4;
+    --warn: #8a4b08;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: #1b2430;
+    color: var(--ink);
+    font-family: "Source Sans 3", "Helvetica Neue", "Segoe UI", sans-serif;
+  }
+  .deck {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5vh 1.5vw;
+  }
+  .slide {
+    display: none;
+    width: min(1280px, 96vw);
+    height: min(720px, 92vh);
+    background: var(--slide);
+    border-radius: 10px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+    padding: 36px 48px 42px;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; flex-direction: column; }
+  .slide::before {
+    content: "";
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 8px; background: linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: 2.25rem;
+    line-height: 1.15;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    margin: 0 0 18px;
+    font-size: 1.8rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .subtitle {
+    font-size: 1.22rem;
+    color: var(--muted);
+    margin: 0 0 28px;
+    max-width: 52rem;
+    line-height: 1.4;
+  }
+  p, li {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  ul { margin: 0.2rem 0 0.6rem 1.2rem; padding: 0; }
+  li { margin: 0.32rem 0; }
+  .meta {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.92rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px;
+    align-items: start;
+    flex: 1;
+    min-height: 0;
+  }
+  .grid-2.wide-plot { grid-template-columns: 0.85fr 1.15fr; }
+  .plot-pane {
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 0; height: 100%;
+  }
+  .plot-pane img {
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fafafa;
+  }
+  .full-plot {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .full-plot img {
+    max-width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fafafa;
+  }
+  .card {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 15px;
+    margin: 8px 0;
+  }
+  .card strong { color: var(--accent); }
+  .eq {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.45rem;
+    background: var(--soft);
+    border-left: 4px solid var(--accent);
+    padding: 16px 18px;
+    margin: 14px 0;
+    border-radius: 0 8px 8px 0;
+    text-align: center;
+    line-height: 1.55;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.0rem;
+  }
+  th, td {
+    border-bottom: 1px solid var(--line);
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { color: var(--accent); font-weight: 700; background: var(--soft); }
+  .tiny { font-size: 0.92rem; color: var(--muted); }
+  .nav {
+    position: fixed;
+    bottom: 14px; right: 18px;
+    color: #d7dee8;
+    font-size: 0.85rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    user-select: none;
+  }
+  .warn { color: var(--warn); }
+  .cols-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .cols-3 .card { margin: 0; height: 100%; }
+  .takeaway {
+    font-size: 1.28rem;
+    line-height: 1.4;
+    margin: 8px 0 16px;
+  }
+  code { font-size: 0.92em; }
+  @media (max-width: 900px) {
+    .slide { padding: 22px; height: auto; min-height: 80vh; }
+    .grid-2, .grid-2.wide-plot, .cols-3 { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6rem; }
+    h2 { font-size: 1.35rem; }
+    p, li { font-size: 1.02rem; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 Title -->
+  <section class="slide active" data-title="Title">
+    <div class="kicker">CMS · Run 3 · displaced tracking calibration</div>
+    <h1>First C(Δ<sub>2D</sub>) displaced-track efficiency scale factor</h1>
+    <p class="subtitle">
+      K<sub>S</sub>→π⁺π⁻ probe in Drell–Yan dimuon events — Run2024D data vs Summer24 DY MC,
+      following the AN-20-111 / K0sAnalysis method.
+    </p>
+    <div class="card">
+      <strong>Author:</strong> Long Wang<br/>
+      <strong>Repository:</strong> K0sAnalysisRun3 (<code>main</code> @ #18 norm+SF path)<br/>
+      <strong>Era / √s:</strong> Run2024D Muon · √s = 13.6 TeV<br/>
+      <strong>Result date:</strong> 2026-11-27 (Asia/Shanghai) · frozen Golden×D lumi refill
+    </div>
+    <div class="meta">
+      <span>Self-contained result summary for colleagues new to this measurement</span>
+      <span>1 / 11 · ← →</span>
+    </div>
+  </section>
+
+  <!-- 2 Purpose -->
+  <section class="slide" data-title="Purpose">
+    <div class="kicker">Physics goal</div>
+    <h2>Why C(Δ<sub>2D</sub>)?</h2>
+    <div class="grid-2">
+      <div>
+        <p>
+          LLP / HNL analyses rely on <strong>simulated</strong> efficiencies for tracks and
+          secondary vertices at large transverse displacement. Simulation is not guaranteed
+          to match data.
+        </p>
+        <p>
+          Classic lepton tag-and-probe is <strong>biased</strong> for heavily displaced tracks.
+          AN-20-111 instead uses an unbiased DY dimuon reference event plus SM
+          K<sub>S</sub> probes from the underlying event.
+        </p>
+        <div class="eq">
+          C(Δ<sub>2D</sub>)
+          = N<sup>data</sup><sub>K<sub>S</sub></sub>(Δ<sub>2D</sub>)
+          &nbsp;/&nbsp;
+          N<sup>MC</sup><sub>K<sub>S</sub></sub>(Δ<sub>2D</sub>)
+          <div style="font-size:0.85rem;margin-top:6px;color:#4a5568">
+            after sideband background subtraction and normalization at low Δ<sub>2D</sub>
+          </div>
+        </div>
+        <p class="tiny">
+          Absolute per-track ε still comes from signal MC; C is the
+          data/MC correction (or uncertainty) applied vs displacement.
+        </p>
+      </div>
+      <div>
+        <div class="card">
+          <strong>Reference (“tag”) event</strong><br/>
+          Z→μ⁺μ⁻ — two medium muons near m<sub>Z</sub>; dimuon HLT is unbiased w.r.t. hadronic V⁰s.
+        </div>
+        <div class="card">
+          <strong>Probe</strong><br/>
+          K<sub>S</sub>→π⁺π⁻ reconstructed with a custom MiniAOD V0 fitter (AN §6 style).
+        </div>
+        <div class="card">
+          <strong>Observable</strong><br/>
+          Δ<sub>2D</sub>: transverse distance of the fitted SV from the PV (cm).
+        </div>
+      </div>
+    </div>
+    <div class="meta"><span>Purpose</span><span>2 / 11</span></div>
+  </section>
+
+  <!-- 3 Dataset -->
+  <section class="slide" data-title="Dataset">
+    <div class="kicker">Inputs for this first result</div>
+    <h2>Dataset &amp; samples (Run2024D)</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Choice used in this fill</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Data</td>
+          <td>Muon Run2024D PromptReco → CRAB DisplacedV0 ntuples → <code>v0sel_data_Run2024D.root</code> (690 257 K<sub>S</sub> candidates in <code>laurelin</code>)</td>
+        </tr>
+        <tr>
+          <td>MC</td>
+          <td>Summer24 DY FxFx MiniAODSIM → CRAB → <code>v0sel_dy_Summer24.root</code> (21 550 923 entries)</td>
+        </tr>
+        <tr>
+          <td>Luminosity</td>
+          <td><strong>7914.0 pb⁻¹</strong> = Golden×D <strong>7.914 /fb</strong> (CLI <code>--data-lumi/--mc-lumi</code>)</td>
+        </tr>
+        <tr>
+          <td>DY cross section</td>
+          <td><strong>2094.2 pb</strong> (theory placeholder accepted for this fill; XSDB/genXsec still to freeze)</td>
+        </tr>
+        <tr>
+          <td>Full-sample Σw</td>
+          <td><strong>Omitted</strong> — AFS v0sel lacks <code>hCounter</code>; fill warns <code>sumweights=1</code></td>
+        </tr>
+        <tr>
+          <td>HLT / prefilter</td>
+          <td><code>HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_Mass3p8</code>; dimuon Path filter (2 medium, p<sub>T</sub>&gt;30/25, |m<sub>μμ</sub>−m<sub>Z</sub>|&lt;10)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="tiny" style="margin-top:12px">
+      Outputs on AFS: <code>results/C_delta2D_Run2024D.root</code>, <code>.json</code>, <code>.correctionlib.json</code>.
+      No EOS deletes under <code>/store/user/lowang</code>.
+    </p>
+    <div class="meta"><span>Dataset</span><span>3 / 11</span></div>
+  </section>
+
+  <!-- 4 Pipeline -->
+  <section class="slide" data-title="Pipeline">
+    <div class="kicker">Method pipeline</div>
+    <h2>From MiniAOD to SF JSON</h2>
+    <div class="cols-3">
+      <div class="card">
+        <strong>1. CRAB slim ntuples</strong><br/>
+        DisplacedV0 MiniAOD analyzer writes muon + V0 candidates to EOS (T2_CH_CERN). Store-Ks-only slim trees.
+      </div>
+      <div class="card">
+        <strong>2. v0builder</strong><br/>
+        Offline selection → filelists → merged <code>v0sel_*.root</code> with tree <code>laurelin</code> (<code>_RPV</code>, <code>_mass</code>, <code>_weight</code>).
+      </div>
+      <div class="card">
+        <strong>3. mcvsdata_fill</strong><br/>
+        Sideband bkg per Δ<sub>2D</sub> bin + range-norm in [0, 2] cm → ROOT histos + shared scale k.
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <strong>4. make_sf_json.py --correctionlib</strong><br/>
+      C<sub>i</sub> = N<sub>data,i</sub> / N<sub>MC,i</sub> from <code>*_nominal</code> TH1s (MC already range-scaled) →
+      <code>C_delta2D_Run2024D.json</code> + correctionlib schema for analyzers.
+    </div>
+    <ul>
+      <li>Fill flags: <code>--bkgmode sideband</code>, <code>--normmode range</code>, <code>--nopileup</code>, frozen lumi/σ CLI overrides.</li>
+      <li>Exit 0 on 2026-11-27 refill; log <code>mcvsdata_fill_frozen_norm.log</code>.</li>
+      <li>Norm stability scanned with alternate upper edges 1 cm and 3 cm.</li>
+    </ul>
+    <div class="meta"><span>Pipeline</span><span>4 / 11</span></div>
+  </section>
+
+  <!-- 5 Selection -->
+  <section class="slide" data-title="Selection">
+    <div class="kicker">Analysis choices</div>
+    <h2>Selection &amp; variables (brief)</h2>
+    <div class="grid-2">
+      <div>
+        <table>
+          <tr><th>Quantity</th><th>Value</th></tr>
+          <tr><td>Δ<sub>2D</sub> bins [cm]</td><td>0, 1, 2, 3, 5, 7, 11, 16, 22, 30, 40, 60, 90, 120 → <strong>13 bins</strong></td></tr>
+          <tr><td>Norm range 𝒩</td><td>[0, 2] cm (AN low-Δ<sub>2D</sub> idea)</td></tr>
+          <tr><td>Mass sideband window</td><td>m<sub>ππ</sub> ∈ [0.44, 0.56] GeV</td></tr>
+          <tr><td>Peak half-width frac</td><td>0.25 of the mass window (linear poly on sidebands)</td></tr>
+          <tr><td>Tree / branches</td><td><code>laurelin</code>: <code>_RPV</code>, <code>_mass</code>, <code>_weight</code></td></tr>
+          <tr><td>b-jet veto WP</td><td>DeepJet loose placeholder 0.0494 (TODO-VERIFY)</td></tr>
+        </table>
+      </div>
+      <div class="plot-pane">
+        <img src="first-c-plots/ks_mass_sideband.png" alt="Ks mass sideband illustration"/>
+        <p class="tiny" style="margin-top:8px">
+          Illustration: data/MC K<sub>S</sub> mass shapes from v0sel (MC subsample). Shaded peak/sideband regions sketch the AN §7 method (exact peak edges set by <code>peak_halfwidth_frac</code>).
+        </p>
+      </div>
+    </div>
+    <div class="meta"><span>Selection</span><span>5 / 11</span></div>
+  </section>
+
+  <!-- 6 Main result C -->
+  <section class="slide" data-title="C result">
+    <div class="kicker">Main result</div>
+    <h2>C(Δ<sub>2D</sub>) vs displacement</h2>
+    <div class="grid-2 wide-plot">
+      <div>
+        <p>
+          First Run3/2024 calibration factor from the frozen-norm refill.
+          Uncertainties are statistical from the fill / SF JSON (<code>C_err</code>).
+        </p>
+        <ul>
+          <li><strong>Mean C</strong> ≈ <strong>0.884</strong> (all 13 bins)</li>
+          <li>≈ <strong>0.957</strong> excluding empty last bin [90, 120) cm</li>
+          <li><strong>Range</strong> (excl. last): <strong>0.743 – 1.201</strong></li>
+          <li>Shared range-norm scale k ≈ 9.365×10<sup>−14</sup></li>
+        </ul>
+        <p class="tiny">
+          Numbers quoted from AFS JSON / refill note — not invented.
+          Last bin has zero data yield → C=0 with large error.
+        </p>
+      </div>
+      <div class="plot-pane">
+        <img src="first-c-plots/c_delta2d.png" alt="C vs Delta2D"/>
+      </div>
+    </div>
+    <div class="meta"><span>Results</span><span>6 / 11</span></div>
+  </section>
+
+  <!-- 7 Data vs MC -->
+  <section class="slide" data-title="Data vs MC">
+    <div class="kicker">Distributions behind the ratio</div>
+    <h2>Data vs MC in Δ<sub>2D</sub> (after range norm)</h2>
+    <div class="full-plot">
+      <img src="first-c-plots/data_vs_mc_delta2d.png" alt="Data vs MC Delta2D"/>
+    </div>
+    <p class="tiny" style="margin-top:8px">
+      Histograms <code>Run2024D Muon_nominal</code> and <code>DY Summer24 FxFx_nominal</code> from
+      <code>C_delta2D_Run2024D.root</code>. Bottom panel is the bin-wise ratio C.
+      Yields fall steeply with Δ<sub>2D</sub>; MC is slightly above data at large displacement → C&lt;1.
+    </p>
+    <div class="meta"><span>Results</span><span>7 / 11</span></div>
+  </section>
+
+  <!-- 8 Table + norm stability -->
+  <section class="slide" data-title="Bins &amp; stability">
+    <div class="kicker">Bin detail &amp; norm check</div>
+    <h2>Bin-by-bin C and norm-range stability</h2>
+    <div class="grid-2">
+      <div class="plot-pane">
+        <img src="first-c-plots/c_bintable.png" alt="C bin table"/>
+      </div>
+      <div class="plot-pane">
+        <img src="first-c-plots/norm_stability.png" alt="Norm stability"/>
+        <p class="tiny" style="margin-top:8px">
+          Alternate norm uppers 1 cm / 3 cm shift k by ≈ −12% / +3% relative to nominal [0, 2] cm —
+          a useful systematic seed, not yet folded into the SF JSON.
+        </p>
+      </div>
+    </div>
+    <div class="meta"><span>Results</span><span>8 / 11</span></div>
+  </section>
+
+  <!-- 9 Caveats -->
+  <section class="slide" data-title="Caveats">
+    <div class="kicker">Interpret with care</div>
+    <h2>Caveats of this first fill</h2>
+    <ul>
+      <li class="warn"><strong>No full-sample hCounter</strong> in AFS v0sel DY → fill uses <code>sumweights=1</code>. Absolute σ×ℒ folds into the shared range-norm scale k; the shape of C(Δ<sub>2D</sub>) is still meaningful under <code>--normmode range</code>.</li>
+      <li><strong>Do not</strong> treat post-filter ΣgenWeight as full-sample Σw while the dimuon Path prefilter is on.</li>
+      <li>DY σ = 2094.2 pb is a <strong>theory placeholder</strong> — freeze with XSDB / genXsec before AN numbers.</li>
+      <li>Pileup reweighting <strong>skipped</strong> (<code>--nopileup</code>); Run3 PU profiles still TODO.</li>
+      <li>DeepJet loose WP and some DAS/cert stubs remain TODO-VERIFY.</li>
+      <li>Last Δ<sub>2D</sub> bin empty in data — quote means with/without it explicitly.</li>
+      <li>No EOS deletes / <code>eos rm</code> under <code>/store/user/lowang</code>.</li>
+    </ul>
+    <div class="meta"><span>Caveats</span><span>9 / 11</span></div>
+  </section>
+
+  <!-- 10 Future -->
+  <section class="slide" data-title="Future">
+    <div class="kicker">Next steps</div>
+    <h2>Toward a publication-ready SF</h2>
+    <div class="cols-3">
+      <div class="card">
+        <strong>Real Σw</strong><br/>
+        Resubmit DY CRAB with <code>genWeightCounter</code> + dimuonPreFilter + DisplacedV0Ntuple. Keep old EOS; do not delete.
+      </div>
+      <div class="card">
+        <strong>More eras</strong><br/>
+        Extend beyond Run2024D; check PromptReco vs rereco; enable PU weights.
+      </div>
+      <div class="card">
+        <strong>Systematics</strong><br/>
+        Sideband / peak window, norm-bin choice, muon/jet/PU POG weights, optional C(Δ<sub>2D</sub>, p<sub>T</sub>).
+      </div>
+    </div>
+    <ul style="margin-top:16px">
+      <li>Freeze DY σ from XSDB or genXsecAnalyzer once available.</li>
+      <li>Validate DeepJet WP on BTV JSON; refresh golden JSON if needed.</li>
+      <li>Package correctionlib + documentation for analyzers; draft AN update (AN-20-111 → Run3).</li>
+    </ul>
+    <div class="meta"><span>Future</span><span>10 / 11</span></div>
+  </section>
+
+  <!-- 11 Summary -->
+  <section class="slide" data-title="Summary">
+    <div class="kicker">Takeaway</div>
+    <h2>Summary</h2>
+    <p class="takeaway">
+      The first Run2024D C(Δ<sub>2D</sub>) SF is in hand: <strong>13 bins</strong>, mean
+      <strong>≈0.884</strong> (≈<strong>0.957</strong> excl. empty last), spanning
+      <strong>0.743–1.201</strong> after sideband subtraction and [0, 2] cm range normalization
+      at Golden×D lumi <strong>7.914 /fb</strong>.
+    </p>
+    <ul>
+      <li>Method: AN-20-111-style K<sub>S</sub> probes in DY; pipeline CRAB → v0sel → <code>mcvsdata_fill</code> → SF JSON / correctionlib.</li>
+      <li>Data/MC agree within ~20–25% across most of the displacement range; large-Δ<sub>2D</sub> bins pull C below 1.</li>
+      <li>Main limitation today: missing full-sample sum of weights; absolute σ×ℒ absorbed into k.</li>
+      <li>Artifacts: AFS <code>C_delta2D_Run2024D.{root,json,correctionlib.json}</code> + these slides/plots.</li>
+    </ul>
+    <div class="meta">
+      <span>Long Wang · K0sAnalysisRun3 · Run2024D first C</span>
+      <span>11 / 11</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav" id="nav">1 / 11 · ← → · F fullscreen</div>
+
+<script>
+(function () {
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  const nav = document.getElementById("nav");
+
+  function show(n) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle("active", k === i));
+    nav.textContent = (i + 1) + " / " + slides.length + " · ← → · F fullscreen";
+    history.replaceState(null, "", "#" + (i + 1));
+  }
+
+  function fromHash() {
+    const m = location.hash.match(/(\d+)/);
+    if (m) show(parseInt(m[1], 10) - 1);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+      e.preventDefault(); show(i + 1);
+    } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+      e.preventDefault(); show(i - 1);
+    } else if (e.key === "Home") {
+      show(0);
+    } else if (e.key === "End") {
+      show(slides.length - 1);
+    } else if (e.key === "f" || e.key === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  let x0 = null;
+  document.addEventListener("touchstart", (e) => { x0 = e.changedTouches[0].clientX; });
+  document.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+})();
+</script>
+</body>
+</html>

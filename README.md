@@ -4,10 +4,11 @@ Run 3 / 2024 port of the AN-20-111 displaced-track / V0 calibration pipeline
 (\(C(\Delta_{2D})\) from \(K_S^0\) yields in DY \(\mu\mu\) events).
 
 **Status:** On GitHub [`lwang046/K0sAnalysisRun3`](https://github.com/lwang046/K0sAnalysisRun3)
-(`main`). Context M0–M3 + offline ports done; **`V0Analyzer` + lean Trigger/Lepton/Jet**
-ported from upstream K0sAnalysis (`2a132385`); genWeight/PU hooks filled.
-**Offline `fitting/`, `analysis/`, `v0building/` ported** (RooFit/TF1 path;
-DisplacedV0 branch adaptations; AN sideband + low-Δ2D normalization).
+(`main`). **First \(C(\Delta_{2D})\) delivered** for Run2024D (provisional Σw;
+Golden×D 7.914 /fb, DY 2094.2 pb). Absolute-norm wiring on `main` (#18).
+**DY GenWeightCounter CRAB** `DisplacedV0_DY_Summer24_gwc` **6730/6732 done**;
+next is v0builder-gwc then absolute refill. Live study status:
+[`docs/run2024d-study-status.md`](docs/run2024d-study-status.md).
 **No `scram` / `cmsRun` claimed from the Project VM** — run those on lxplus/CMSLPC.
 
 ## Attribution
@@ -21,10 +22,14 @@ DisplacedV0 branch adaptations; AN sideband + low-Δ2D normalization).
 
 | Doc | Path |
 | --- | --- |
+| **Study status (current)** | [`docs/run2024d-study-status.md`](docs/run2024d-study-status.md) |
 | Method | [`docs/displaced-track-efficiency-run3-2024.md`](docs/displaced-track-efficiency-run3-2024.md) |
 | Implementation plan | [`docs/displaced-track-efficiency-implementation-plan.md`](docs/displaced-track-efficiency-implementation-plan.md) |
 | First \(C(\Delta_{2D})\) recipe | [`docs/first-c-delta2d-recipe.md`](docs/first-c-delta2d-recipe.md) |
+| Post–first-C next steps | [`docs/first-c-next-steps.md`](docs/first-c-next-steps.md) |
+| DY GenWeightCounter readiness | [`docs/dy-resubmit-readiness.md`](docs/dy-resubmit-readiness.md) |
 | lxplus runbook | [`docs/lxplus-first-c-runbook.md`](docs/lxplus-first-c-runbook.md) |
+| Plot slides | [`docs/first-c-plots-slides.html`](docs/first-c-plots-slides.html) |
 | Run 3 (2024) audit checklist | [`docs/run3-2024-audit-checklist.md`](docs/run3-2024-audit-checklist.md) |
 | cmsRun smoke test | [`docs/cmsrun-smoke-test.md`](docs/cmsrun-smoke-test.md) |
 | Scaffold status | [`docs/k0s-run3-scaffold-status.md`](docs/k0s-run3-scaffold-status.md) |

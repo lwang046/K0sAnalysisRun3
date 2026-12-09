@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>First C(Δ2D) — Run2024D plots</title>
+<style>
+  :root {
+    --bg: #1a1f26;
+    --slide: #fafbfc;
+    --ink: #1a2332;
+    --muted: #5a6575;
+    --accent: #0b3d5c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg);
+    font-family: "Source Sans 3", "Helvetica Neue", "Segoe UI", sans-serif;
+    color: var(--ink);
+  }
+  .deck {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.2vh 1.2vw;
+  }
+  .slide {
+    display: none;
+    width: min(1280px, 96vw);
+    height: min(720px, 92vh);
+    background: var(--slide);
+    border-radius: 8px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    padding: 28px 36px 24px;
+    flex-direction: column;
+  }
+  .slide.active { display: flex; }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 2rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.45rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .blurb {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--ink);
+    max-width: 40rem;
+    margin: 0 0 0.6rem;
+  }
+  .blurb li { margin: 0.25rem 0; }
+  .meta {
+    margin-top: auto;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .plot-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .plot-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .caption {
+    margin: 8px 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .nav {
+    position: fixed;
+    bottom: 14px;
+    right: 18px;
+    color: #c8d0da;
+    font-size: 0.85rem;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide active" data-i="0">
+    <h1>First \(C(\Delta_{2D})\) — Run2024D</h1>
+    <ul class="blurb">
+      <li>\(C = N_{\mathrm{data}}/(k\,N_{\mathrm{MC}})\) from \(K_S\to\pi\pi\) in DY \(\mu\mu\)</li>
+      <li>Muon Run2024D + DY Summer24 · Golden \(\mathcal{L}=7.914\,/\mathrm{fb}\)</li>
+      <li>Sideband yields · range-norm in \([0,2]\,\mathrm{cm}\)</li>
+    </ul>
+    <p class="meta">Pre–GenWeightCounter refill · ←/→ to navigate</p>
+  </section>
+
+  <section class="slide" data-i="1">
+    <h2>\(C(\Delta_{2D})\)</h2>
+    <div class="plot-wrap">
+      <img src="first-c-plots/c_delta2d.png" alt="C vs Delta2D"/>
+    </div>
+    <p class="caption">Mean ≈0.96 excl. empty last bin · range 0.74–1.20</p>
+  </section>
+
+  <section class="slide" data-i="2">
+    <h2>Data vs MC vs \(\Delta_{2D}\)</h2>
+    <div class="plot-wrap">
+      <img src="first-c-plots/data_vs_mc_delta2d.png" alt="Data vs MC"/>
+    </div>
+    <p class="caption">Nominal yields after sideband + range-norm</p>
+  </section>
+
+  <section class="slide" data-i="3">
+    <h2>\(K_S\) mass · sidebands</h2>
+    <div class="plot-wrap">
+      <img src="first-c-plots/ks_mass_sideband.png" alt="KS mass sideband"/>
+    </div>
+    <p class="caption">Peak window vs sideband regions (illustration)</p>
+  </section>
+
+  <section class="slide" data-i="4">
+    <h2>Norm stability</h2>
+    <div class="plot-wrap">
+      <img src="first-c-plots/norm_stability.png" alt="Norm stability"/>
+    </div>
+    <p class="caption">Shared \(k\) for 1 / 2 / 3 cm upper edges</p>
+  </section>
+
+  <section class="slide" data-i="5">
+    <h2>Bin table</h2>
+    <div class="plot-wrap">
+      <img src="first-c-plots/c_bintable.png" alt="C bin table"/>
+    </div>
+    <p class="caption">Per-bin \(C\) values</p>
+  </section>
+
+</div>
+<div class="nav"><span id="idx">1</span> / <span id="n">6</span></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const n = slides.length;
+  document.getElementById('n').textContent = n;
+  let i = 0;
+  function show(j) {
+    i = (j + n) % n;
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    document.getElementById('idx').textContent = i + 1;
+  }
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+  });
+</script>
+</body>
+</html>
